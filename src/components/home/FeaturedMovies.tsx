@@ -1,4 +1,6 @@
+
 import { ArrowRight, Play, Star } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import type { Movie } from '../../types/movie';
 import Card from '../common/Card';
 import EmptyState from '../common/EmptyState';
@@ -14,6 +16,24 @@ function FeaturedMovies({
   onMovieClick,
   onViewAll,
 }: FeaturedMoviesProps) {
+  const navigate = useNavigate();
+
+  function handleViewAll() {
+    if (onViewAll) {
+      onViewAll();
+    } else {
+      navigate('/movies');
+    }
+  }
+
+  function handleMovieClick(movie: Movie) {
+    if (onMovieClick) {
+      onMovieClick(movie);
+    } else {
+      navigate(`/movies/${encodeURIComponent(movie.id)}`);
+    }
+  }
+
   if (movies.length === 0) {
     return (
       <section className="mx-auto max-w-7xl px-5 py-12">
@@ -40,7 +60,7 @@ function FeaturedMovies({
 
         <button
           type="button"
-          onClick={onViewAll}
+          onClick={handleViewAll}
           className="flex shrink-0 items-center gap-2 text-sm font-semibold text-brand transition hover:text-white"
         >
           View All
@@ -55,7 +75,7 @@ function FeaturedMovies({
             hover
             padding="none"
             className="group cursor-pointer overflow-hidden"
-            onClick={() => onMovieClick?.(movie)}
+            onClick={() => handleMovieClick(movie)}
           >
             <div className="relative aspect-[16/10] overflow-hidden">
               <img
