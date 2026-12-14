@@ -2,6 +2,7 @@
 import { useMemo, useState } from 'react';
 import type { Movie } from '../types/movie';
 import { movies as movieData } from '../data/movies';
+
 import {
   getLatestMovies,
   getTopRatedMovies,
@@ -11,27 +12,42 @@ import {
 export function useMovies() {
   const [search, setSearch] = useState('');
   const [genre, setGenre] = useState('All');
+
   const [sortBy, setSortBy] = useState<
     'latest' | 'rating' | 'title'
   >('latest');
 
   const filteredMovies = useMemo(() => {
-    let result: Movie[] = searchMovies(movieData, search);
+    let result: Movie[] = [...movieData];
+
+    const searchTerm = search.trim();
+
+    if (searchTerm) {
+      result = searchMovies(result, searchTerm);
+    }
 
     if (genre !== 'All') {
       result = result.filter((movie) =>
-        movie.genre.includes(genre),
+        movie.genre.some(
+          (item) => item.toLowerCase() === genre.toLowerCase(),
+        ),
       );
     }
 
-    if (sortBy === 'latest') {
-      result = getLatestMovies(result);
-    } else if (sortBy === 'rating') {
-      result = getTopRatedMovies(result);
-    } else {
-      result = [...result].sort((a, b) =>
-        a.title.localeCompare(b.title),
-      );
+    switch (sortBy) {
+      case 'latest':
+        result = getLatestMovies(result);
+        break;
+
+      case 'rating':
+        result = getTopRatedMovies(result);
+        break;
+
+      case 'title':
+        result = [...result].sort((a, b) =>
+          a.title.localeCompare(b.title),
+        );
+        break;
     }
 
     return result;
