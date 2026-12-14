@@ -1,8 +1,18 @@
 
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Home, Search } from 'lucide-react';
 
 function NotFound() {
+  const navigate = useNavigate();
+
+  function handleGoBack() {
+    if (window.history.length > 1) {
+      navigate(-1);
+    } else {
+      navigate('/');
+    }
+  }
+
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-5 text-white">
       <div className="w-full max-w-xl text-center">
@@ -40,9 +50,18 @@ function NotFound() {
             to="/movies"
             className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-6 py-3 font-bold text-white transition hover:bg-white/10"
           >
-            <ArrowLeft size={18} />
+            <Search size={18} />
             Browse Movies
           </Link>
+
+          <button
+            type="button"
+            onClick={handleGoBack}
+            className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-6 py-3 font-bold text-white transition hover:bg-white/10"
+          >
+            <ArrowLeft size={18} />
+            Go Back
+          </button>
         </div>
 
         <p className="mt-12 text-xs text-gray-600">
@@ -54,3 +73,4 @@ function NotFound() {
 }
 
 export default NotFound;
+
