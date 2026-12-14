@@ -19,6 +19,11 @@ function MovieSearch({
 }: MovieSearchProps) {
   const [filtersOpen, setFiltersOpen] = useState(false);
 
+  const handleClearFilters = () => {
+    onSearchChange('');
+    onGenreChange('All');
+  };
+
   return (
     <section className="w-full space-y-4">
       <div className="flex gap-2">
@@ -39,7 +44,7 @@ function MovieSearch({
               type="button"
               onClick={() => onSearchChange('')}
               aria-label="Clear search"
-              className="text-gray-400 transition hover:text-white"
+              className="shrink-0 text-gray-400 transition hover:text-white"
             >
               <X size={18} />
             </button>
@@ -48,8 +53,9 @@ function MovieSearch({
 
         <button
           type="button"
-          onClick={() => setFiltersOpen(!filtersOpen)}
+          onClick={() => setFiltersOpen((previous) => !previous)}
           aria-expanded={filtersOpen}
+          aria-controls="movie-filter-panel"
           className={[
             'flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition',
             filtersOpen
@@ -63,7 +69,10 @@ function MovieSearch({
       </div>
 
       {filtersOpen && (
-        <div className="rounded-xl border border-white/10 bg-surface p-4">
+        <div
+          id="movie-filter-panel"
+          className="rounded-xl border border-white/10 bg-surface p-4"
+        >
           <label
             htmlFor="movie-genre"
             className="mb-3 block text-sm font-semibold text-white"
@@ -88,10 +97,7 @@ function MovieSearch({
 
           <button
             type="button"
-            onClick={() => {
-              onSearchChange('');
-              onGenreChange('All');
-            }}
+            onClick={handleClearFilters}
             className="mt-4 text-sm font-semibold text-brand hover:text-white"
           >
             Clear All Filters
