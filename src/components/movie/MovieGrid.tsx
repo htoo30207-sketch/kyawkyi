@@ -29,9 +29,13 @@ function MovieGrid({
 }: MovieGridProps) {
   if (loading) {
     return (
-      <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+      <div className={`grid ${columnStyles[columns]} gap-5`}>
         {Array.from({ length: 10 }).map((_, index) => (
-          <div key={index} className="animate-pulse">
+          <div
+            key={index}
+            className="animate-pulse"
+            aria-hidden="true"
+          >
             <div className="aspect-[2/3] rounded-2xl bg-surface" />
             <div className="mt-3 h-4 w-3/4 rounded bg-surface" />
             <div className="mt-2 h-3 w-1/2 rounded bg-surface" />
