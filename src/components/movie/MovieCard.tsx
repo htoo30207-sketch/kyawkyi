@@ -4,6 +4,7 @@ import {
   Clock,
   Calendar,
 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import type { Movie } from '../../types/movie';
 
 interface MovieCardProps {
@@ -12,10 +13,21 @@ interface MovieCardProps {
 }
 
 function MovieCard({ movie, onClick }: MovieCardProps) {
+  const navigate = useNavigate();
+
+  const handleClick = () => {
+    if (onClick) {
+      onClick(movie);
+    } else {
+      navigate(`/movies/${encodeURIComponent(movie.id)}`);
+    }
+  };
+
   return (
     <button
       type="button"
-      onClick={() => onClick?.(movie)}
+      onClick={handleClick}
+      aria-label={`View details for ${movie.title}`}
       className="group w-full min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-surface text-left transition duration-300 hover:-translate-y-1 hover:border-brand/50 hover:shadow-xl hover:shadow-brand/10"
     >
       <div className="relative aspect-[2/3] overflow-hidden bg-zinc-900">
