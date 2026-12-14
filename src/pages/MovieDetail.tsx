@@ -1,15 +1,88 @@
 
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Calendar, Clock, Play, Star } from 'lucide-react';
+import {
+  ArrowLeft,
+  Calendar,
+  Clock,
+  Heart,
+  Play,
+  Star,
+} from 'lucide-react';
+
 import { movies } from '../data/movies';
 import Header from '../components/layout/Header';
 import Footer from '../components/layout/Footer';
 import BottomNav from '../components/layout/BottomNav';
 
+const STORAGE_KEY = 'free-recup-favorites';
+
 function MovieDetail() {
   const { id } = useParams<{ id: string }>();
 
   const movie = movies.find((item) => item.id === id);
+
+  const [isFavorite, setIsFavorite] = useState(false);
+
+  useEffect(() => {
+    if (!movie) return;
+
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+
+      if (!saved) {
+        setIsFavorite(false);
+        return;
+      }
+
+      const parsed: unknown = JSON.parse(saved);
+
+      if (
+        Array.isArray(parsed) &&
+        parsed.every((item) => typeof item === 'string')
+      ) {
+        setIsFavorite(parsed.includes(movie.id));
+      } else {
+        setIsFavorite(false);
+      }
+    } catch {
+      setIsFavorite(false);
+    }
+  }, [movie]);
+
+  function handleFavoriteToggle() {
+    if (!movie) return;
+
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      const parsed: unknown = saved ? JSON.parse(saved) : [];
+
+      const favoriteIds: string[] =
+        Array.isArray(parsed) &&
+        parsed.every((item) => typeof item === 'string')
+          ? parsed
+          : [];
+
+      let updatedFavorites: string[];
+
+      if (favoriteIds.includes(movie.id)) {
+        updatedFavorites = favoriteIds.filter(
+          (favoriteId) => favoriteId !== movie.id,
+        );
+        setIsFavorite(false);
+      } else {
+        updatedFavorites = [...favoriteIds, movie.id];
+        setIsFavorite(true);
+      }
+
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(updatedFavorites),
+      );
+    } catch {
+      setIsFavorite(false);
+    }
+  }
 
   if (!movie) {
     return (
@@ -60,6 +133,7 @@ function MovieDetail() {
                 alt=""
                 className="h-full w-full object-cover opacity-20"
               />
+
               <div className="absolute inset-0 bg-gradient-to-r from-gray-950 via-gray-950/90 to-gray-950/50" />
             </div>
           )}
@@ -110,7 +184,10 @@ function MovieDetail() {
 
                 {movie.rating !== undefined && (
                   <span className="flex items-center gap-2 text-yellow-400">
-                    <Star size={17} className="fill-yellow-400" />
+                    <Star
+                      size={17}
+                      className="fill-yellow-400"
+                    />
                     {movie.rating}
                   </span>
                 )}
@@ -137,6 +214,25 @@ function MovieDetail() {
                   </span>
                 )}
 
+                <button
+                  type="button"
+                  onClick={handleFavoriteToggle}
+                  aria-pressed={isFavorite}
+                  className={`inline-flex items-center gap-2 rounded-xl border px-6 py-3 font-bold transition ${
+                    isFavorite
+                      ? 'border-red-500/40 bg-red-500/10 text-red-400 hover:bg-red-500/20'
+                      : 'border-white/20 text-white hover:bg-white/10'
+                  }`}
+                >
+                  <Heart
+                    size={19}
+                    className={isFavorite ? 'fill-current' : ''}
+                  />
+                  {isFavorite
+                    ? 'Remove from Favorites'
+                    : 'Add to Favorites'}
+                </button>
+
                 {movie.trailerUrl && (
                   <a
                     href={movie.trailerUrl}
@@ -159,12 +255,18 @@ function MovieDetail() {
 
           <div className="grid gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-6 sm:grid-cols-2">
             <div>
-              <p className="text-sm text-gray-500">Release Year</p>
-              <p className="mt-1 font-semibold">{movie.releaseYear}</p>
+              <p className="text-sm text-gray-500">
+                Release Year
+              </p>
+              <p className="mt-1 font-semibold">
+                {movie.releaseYear}
+              </p>
             </div>
 
             <div>
-              <p className="text-sm text-gray-500">Genre</p>
+              <p className="text-sm text-gray-500">
+                Genre
+              </p>
               <p className="mt-1 font-semibold">
                 {movie.genre.join(', ')}
               </p>
@@ -172,15 +274,23 @@ function MovieDetail() {
 
             {movie.language && (
               <div>
-                <p className="text-sm text-gray-500">Language</p>
-                <p className="mt-1 font-semibold">{movie.language}</p>
+                <p className="text-sm text-gray-500">
+                  Language
+                </p>
+                <p className="mt-1 font-semibold">
+                  {movie.language}
+                </p>
               </div>
             )}
 
             {movie.country && (
               <div>
-                <p className="text-sm text-gray-500">Country</p>
-                <p className="mt-1 font-semibold">{movie.country}</p>
+                <p className="text-sm text-gray-500">
+                  Country
+                </p>
+                <p className="mt-1 font-semibold">
+                  {movie.country}
+                </p>
               </div>
             )}
           </div>
@@ -194,3 +304,4 @@ function MovieDetail() {
 }
 
 export default MovieDetail;
+
