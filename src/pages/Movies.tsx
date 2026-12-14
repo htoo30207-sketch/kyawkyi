@@ -1,4 +1,4 @@
-```tsx
+
 import { useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Film } from 'lucide-react';
@@ -29,24 +29,27 @@ function Movies({ onMovieClick }: MoviesProps) {
     setGenre,
   } = useMovies();
 
+  // Sync search state with URL query parameter.
   useEffect(() => {
-    const query = searchParams.get('search') || '';
+    const query = searchParams.get('search') ?? '';
 
     if (query !== search) {
       setSearch(query);
     }
   }, [searchParams, search, setSearch]);
 
+  // Handle movie search.
   function handleSearchChange(value: string) {
     setSearch(value);
 
-    if (value.trim()) {
+    if (value.trim().length > 0) {
       setSearchParams({ search: value });
     } else {
       setSearchParams({});
     }
   }
 
+  // Handle movie selection.
   function handleMovieClick(movie: Movie) {
     if (onMovieClick) {
       onMovieClick(movie.id);
@@ -56,6 +59,7 @@ function Movies({ onMovieClick }: MoviesProps) {
     navigate(`/movies/${encodeURIComponent(movie.id)}`);
   }
 
+  // Handle genre selection.
   function handleGenreChange(value: string) {
     setGenre(value);
     setSearch('');
@@ -157,4 +161,4 @@ function Movies({ onMovieClick }: MoviesProps) {
 }
 
 export default Movies;
-```
+
