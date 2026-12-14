@@ -1,9 +1,11 @@
+
 import {
   Home,
   Film,
   Heart,
-  Compass,
 } from 'lucide-react';
+
+import { Link } from 'react-router-dom';
 
 interface NavbarProps {
   activePath?: string;
@@ -21,11 +23,6 @@ const navItems = [
     icon: Film,
   },
   {
-    label: 'Explore',
-    path: '/explore',
-    icon: Compass,
-  },
-  {
     label: 'Favorites',
     path: '/favorites',
     icon: Heart,
@@ -41,9 +38,9 @@ function Navbar({ activePath = '/' }: NavbarProps) {
           const active = activePath === item.path;
 
           return (
-            <a
+            <Link
               key={item.path}
-              href={item.path}
+              to={item.path}
               aria-current={active ? 'page' : undefined}
               className={[
                 'flex items-center gap-2 text-sm font-medium transition',
@@ -54,7 +51,7 @@ function Navbar({ activePath = '/' }: NavbarProps) {
             >
               <Icon size={18} />
               <span>{item.label}</span>
-            </a>
+            </Link>
           );
         })}
       </div>
@@ -63,3 +60,5 @@ function Navbar({ activePath = '/' }: NavbarProps) {
 }
 
 export default Navbar;
+
+
