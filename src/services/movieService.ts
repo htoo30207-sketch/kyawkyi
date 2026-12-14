@@ -11,7 +11,7 @@ export function getMovieById(id: string): Movie | undefined {
 }
 
 export function getFeaturedMovies(): Movie[] {
-  return movies.filter((movie) => movie.featured);
+  return movies.filter((movie) => movie.featured === true);
 }
 
 export function getMoviesByGenre(genre: string): Movie[] {
