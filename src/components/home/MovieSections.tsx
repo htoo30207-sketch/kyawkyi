@@ -1,4 +1,5 @@
 import { ArrowRight, Star, Clock } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import type { Movie } from '../../types/movie';
 
 interface MovieSectionsProps {
@@ -16,6 +17,24 @@ function MovieSections({
   onMovieClick,
   onViewAll,
 }: MovieSectionsProps) {
+  const navigate = useNavigate();
+
+  const handleViewAll = () => {
+    if (onViewAll) {
+      onViewAll();
+    } else {
+      navigate('/movies');
+    }
+  };
+
+  const handleMovieClick = (movie: Movie) => {
+    if (onMovieClick) {
+      onMovieClick(movie);
+    } else {
+      navigate(`/movies/${encodeURIComponent(movie.id)}`);
+    }
+  };
+
   return (
     <section className="mx-auto max-w-7xl px-5 py-10">
       <div className="mb-6 flex items-end justify-between gap-4">
@@ -31,16 +50,14 @@ function MovieSections({
           </h2>
         </div>
 
-        {onViewAll && (
-          <button
-            type="button"
-            onClick={onViewAll}
-            className="flex shrink-0 items-center gap-2 text-sm font-semibold text-brand hover:text-white"
-          >
-            View All
-            <ArrowRight size={18} />
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={handleViewAll}
+          className="flex shrink-0 items-center gap-2 text-sm font-semibold text-brand hover:text-white"
+        >
+          View All
+          <ArrowRight size={18} />
+        </button>
       </div>
 
       {movies.length === 0 ? (
@@ -55,7 +72,7 @@ function MovieSections({
             <button
               key={movie.id}
               type="button"
-              onClick={() => onMovieClick?.(movie)}
+              onClick={() => handleMovieClick(movie)}
               className="group min-w-0 text-left"
             >
               <div className="relative mb-3 aspect-[2/3] overflow-hidden rounded-xl border border-white/10 bg-surface">
