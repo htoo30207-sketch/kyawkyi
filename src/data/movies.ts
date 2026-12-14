@@ -46,5 +46,5 @@ export const movies: Movie[] = [
 ];
 
 export const featuredMovies = movies.filter(
-  (movie) => movie.featured,
+  (movie) => movie.featured === true,
 );
