@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Play,
   Pause,
@@ -25,11 +25,25 @@ function VideoPlayer({
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
   const [error, setError] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    setError(false);
+    setLoading(true);
+    setPlaying(false);
+    setMuted(false);
+
+    const video = videoRef.current;
+
+    if (video) {
+      video.load();
+    }
+  }, [src]);
 
   async function togglePlay() {
     const video = videoRef.current;
 
-    if (!video) return;
+    if (!video || error) return;
 
     if (video.paused) {
       try {
@@ -59,8 +73,14 @@ function VideoPlayer({
     try {
       if (document.fullscreenElement) {
         await document.exitFullscreen();
-      } else {
+      } else if (video.requestFullscreen) {
         await video.requestFullscreen();
+      } else {
+        const mobileVideo = video as HTMLVideoElement & {
+          webkitEnterFullscreen?: () => void;
+        };
+
+        mobileVideo.webkitEnterFullscreen?.();
       }
     } catch {
       // Fullscreen may not be supported by every browser.
@@ -78,13 +98,31 @@ function VideoPlayer({
           playsInline
           preload="metadata"
           className="h-full w-full object-contain"
-          onPlay={() => setPlaying(true)}
+          onLoadStart={() => {
+            setLoading(true);
+            setError(false);
+          }}
+          onWaiting={() => setLoading(true)}
+          onCanPlay={() => setLoading(false)}
+          onPlay={() => {
+            setPlaying(true);
+            setError(false);
+          }}
           onPause={() => setPlaying(false)}
           onEnded={() => setPlaying(false)}
-          onError={() => setError(true)}
-          onLoadedData={() => setError(false)}
+          onError={() => {
+            setError(true);
+            setLoading(false);
+            setPlaying(false);
+          }}
           aria-label={title}
         />
+
+        {loading && !error && (
+          <div className="absolute inset-0 flex items-center justify-center bg-black/40">
+            <div className="h-10 w-10 animate-spin rounded-full border-4 border-white/20 border-t-brand" />
+          </div>
+        )}
 
         {error && (
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-zinc-950 px-5 text-center">
@@ -98,7 +136,7 @@ function VideoPlayer({
           </div>
         )}
 
-        {!error && !playing && (
+        {!error && !loading && !playing && (
           <button
             type="button"
             onClick={togglePlay}
@@ -121,8 +159,9 @@ function VideoPlayer({
           <button
             type="button"
             onClick={togglePlay}
+            disabled={error}
             aria-label={playing ? 'Pause video' : 'Play video'}
-            className="text-gray-300 transition hover:text-white"
+            className="text-gray-300 transition hover:text-white disabled:opacity-40"
           >
             {playing ? <Pause size={20} /> : <Play size={20} />}
           </button>
