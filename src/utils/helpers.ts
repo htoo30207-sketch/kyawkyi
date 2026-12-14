@@ -5,6 +5,10 @@ export function truncateText(
   text: string,
   maxLength: number,
 ): string {
+  if (maxLength <= 0) {
+    return '';
+  }
+
   if (text.length <= maxLength) {
     return text;
   }
@@ -17,7 +21,10 @@ export function formatYear(year: number): string {
 }
 
 export function formatRating(rating?: number): string {
-  if (rating === undefined || Number.isNaN(rating)) {
+  if (
+    rating === undefined ||
+    !Number.isFinite(rating)
+  ) {
     return 'N/A';
   }
 
@@ -35,12 +42,17 @@ export function searchMovies(
   }
 
   return movies.filter((movie) => {
-    return (
-      movie.title.toLowerCase().includes(normalizedQuery) ||
-      movie.description.toLowerCase().includes(normalizedQuery) ||
-      movie.genre.some((genre) =>
-        genre.toLowerCase().includes(normalizedQuery),
-      )
+    const searchableFields = [
+      movie.title,
+      movie.originalTitle ?? '',
+      movie.description ?? '',
+      movie.language ?? '',
+      movie.country ?? '',
+      ...movie.genre,
+    ];
+
+    return searchableFields.some((field) =>
+      field.toLowerCase().includes(normalizedQuery),
     );
   });
 }
