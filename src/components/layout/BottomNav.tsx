@@ -1,9 +1,11 @@
+
 import {
   Home,
   Film,
   Heart,
-  Compass,
 } from 'lucide-react';
+
+import { Link } from 'react-router-dom';
 
 interface BottomNavProps {
   activePath?: string;
@@ -21,11 +23,6 @@ const navItems = [
     icon: Film,
   },
   {
-    label: 'Explore',
-    path: '/explore',
-    icon: Compass,
-  },
-  {
     label: 'Favorites',
     path: '/favorites',
     icon: Heart,
@@ -38,15 +35,15 @@ function BottomNav({ activePath = '/' }: BottomNavProps) {
       aria-label="Mobile navigation"
       className="fixed bottom-0 left-0 right-0 z-50 border-t border-white/10 bg-background/95 backdrop-blur-lg md:hidden"
     >
-      <div className="mx-auto grid max-w-lg grid-cols-4 px-2 pb-[env(safe-area-inset-bottom)]">
+      <div className="mx-auto grid max-w-lg grid-cols-3 px-2 pb-[env(safe-area-inset-bottom)]">
         {navItems.map((item) => {
           const Icon = item.icon;
           const active = activePath === item.path;
 
           return (
-            <a
+            <Link
               key={item.path}
-              href={item.path}
+              to={item.path}
               aria-current={active ? 'page' : undefined}
               className={[
                 'flex flex-col items-center justify-center gap-1 py-3 text-xs font-medium transition',
@@ -57,7 +54,7 @@ function BottomNav({ activePath = '/' }: BottomNavProps) {
             >
               <Icon size={21} />
               <span>{item.label}</span>
-            </a>
+            </Link>
           );
         })}
       </div>
