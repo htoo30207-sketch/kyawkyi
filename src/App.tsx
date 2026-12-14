@@ -1,5 +1,4 @@
 
-
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
 import Home from './pages/Home';
@@ -7,6 +6,7 @@ import Movies from './pages/Movies';
 import Favorites from './pages/Favorites';
 import MovieDetail from './pages/MovieDetail';
 import NotFound from './pages/NotFound';
+import VideoPlayer from './components/player/VideoPlayer';
 
 function App() {
   return (
@@ -18,6 +18,11 @@ function App() {
 
         <Route path="/movies/:id" element={<MovieDetail />} />
 
+        <Route
+          path="/movies/:id/watch"
+          element={<VideoPlayer />}
+        />
+
         <Route path="/favorites" element={<Favorites />} />
 
         <Route path="*" element={<NotFound />} />
@@ -27,3 +32,4 @@ function App() {
 }
 
 export default App;
+
