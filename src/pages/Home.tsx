@@ -1,11 +1,17 @@
+
 import { useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
+
 import Header from '../components/layout/Header';
 import Footer from '../components/layout/Footer';
 import BottomNav from '../components/layout/BottomNav';
+
 import Hero from '../components/home/Hero';
 import FeaturedMovies from '../components/home/FeaturedMovies';
 import MovieSections from '../components/home/MovieSections';
+
 import { movies, featuredMovies } from '../data/movies';
+
 import {
   getLatestMovies,
   getTopRatedMovies,
@@ -17,6 +23,8 @@ interface HomeProps {
 }
 
 function Home({ onMovieClick, onSearch }: HomeProps) {
+  const navigate = useNavigate();
+
   const latestMovies = useMemo(
     () => getLatestMovies(movies),
     [],
@@ -28,7 +36,25 @@ function Home({ onMovieClick, onSearch }: HomeProps) {
   );
 
   function handleMovieClick(movieId: string) {
-    onMovieClick?.(movieId);
+    if (onMovieClick) {
+      onMovieClick(movieId);
+      return;
+    }
+
+    navigate(`/movies/${encodeURIComponent(movieId)}`);
+  }
+
+  function handleSearch(value: string) {
+    const query = value.trim();
+
+    if (!query) return;
+
+    if (onSearch) {
+      onSearch(query);
+      return;
+    }
+
+    navigate(`/movies?search=${encodeURIComponent(query)}`);
   }
 
   function handleExplore() {
@@ -39,10 +65,10 @@ function Home({ onMovieClick, onSearch }: HomeProps) {
 
   return (
     <div className="min-h-screen bg-background text-white">
-      <Header onSearch={onSearch} />
+      <Header onSearch={handleSearch} />
 
       <Hero
-        onSearch={onSearch}
+        onSearch={handleSearch}
         onExplore={handleExplore}
       />
 
@@ -75,3 +101,4 @@ function Home({ onMovieClick, onSearch }: HomeProps) {
 }
 
 export default Home;
+
