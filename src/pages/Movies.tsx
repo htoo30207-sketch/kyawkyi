@@ -1,17 +1,25 @@
+
+import { useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Film } from 'lucide-react';
+
 import Header from '../components/layout/Header';
 import Footer from '../components/layout/Footer';
 import BottomNav from '../components/layout/BottomNav';
 import MovieSearch from '../components/movie/MovieSearch';
 import MovieGrid from '../components/movie/MovieGrid';
+
 import { useMovies } from '../hooks/useMovies';
 import { categories } from '../data/categories';
-import { Film } from 'lucide-react';
 
 interface MoviesProps {
   onMovieClick?: (movieId: string) => void;
 }
 
 function Movies({ onMovieClick }: MoviesProps) {
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+
   const {
     movies,
     search,
@@ -20,9 +28,47 @@ function Movies({ onMovieClick }: MoviesProps) {
     setGenre,
   } = useMovies();
 
+  useEffect(() => {
+    const query = searchParams.get('search') || '';
+
+    if (query !== search) {
+      setSearch(query);
+    }
+  }, [searchParams, search, setSearch]);
+
+  function handleSearchChange(value: string) {
+    setSearch(value);
+
+    if (value.trim()) {
+      setSearchParams({ search: value });
+    } else {
+      setSearchParams({});
+    }
+  }
+
+  function handleMovieClick(movieId: string) {
+    if (onMovieClick) {
+      onMovieClick(movieId);
+      return;
+    }
+
+    navigate(`/movies/${encodeURIComponent(movieId)}`);
+  }
+
+  function handleGenreChange(value: string) {
+    setGenre(value);
+    setSearch('');
+    setSearchParams({});
+
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth',
+    });
+  }
+
   return (
     <div className="min-h-screen bg-background text-white">
-      <Header />
+      <Header onSearch={handleSearchChange} />
 
       <main className="mx-auto min-h-screen max-w-7xl px-5 py-10">
         <section className="mb-10">
@@ -51,9 +97,9 @@ function Movies({ onMovieClick }: MoviesProps) {
         <section className="mb-8">
           <MovieSearch
             search={search}
-            onSearchChange={setSearch}
+            onSearchChange={handleSearchChange}
             genre={genre}
-            onGenreChange={setGenre}
+            onGenreChange={handleGenreChange}
           />
         </section>
 
@@ -71,7 +117,7 @@ function Movies({ onMovieClick }: MoviesProps) {
           <MovieGrid
             movies={movies}
             columns={5}
-            onMovieClick={(movie) => onMovieClick?.(movie.id)}
+            onMovieClick={handleMovieClick}
             emptyTitle="No Movies Found"
             emptyDescription="Try another search term or choose a different genre."
           />
@@ -87,14 +133,7 @@ function Movies({ onMovieClick }: MoviesProps) {
               <button
                 key={category.id}
                 type="button"
-                onClick={() => {
-                  setGenre(category.name);
-                  setSearch('');
-                  window.scrollTo({
-                    top: 0,
-                    behavior: 'smooth',
-                  });
-                }}
+                onClick={() => handleGenreChange(category.name)}
                 className={[
                   'rounded-full border px-4 py-2 text-sm font-medium transition',
                   genre === category.name
@@ -117,3 +156,4 @@ function Movies({ onMovieClick }: MoviesProps) {
 }
 
 export default Movies;
+
