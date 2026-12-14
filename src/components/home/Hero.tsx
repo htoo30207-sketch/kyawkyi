@@ -1,5 +1,7 @@
+
 import { Play, Search, Sparkles } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 interface HeroProps {
   onSearch?: (value: string) => void;
@@ -8,10 +10,29 @@ interface HeroProps {
 
 function Hero({ onSearch, onExplore }: HeroProps) {
   const [search, setSearch] = useState('');
+  const navigate = useNavigate();
 
-  function handleSearch(event: React.FormEvent<HTMLFormElement>) {
+  function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    onSearch?.(search.trim());
+
+    const query = search.trim();
+
+    if (!query) return;
+
+    onSearch?.(query);
+    setSearch('');
+
+    if (!onSearch) {
+      navigate(`/movies?search=${encodeURIComponent(query)}`);
+    }
+  }
+
+  function handleExplore() {
+    if (onExplore) {
+      onExplore();
+    } else {
+      navigate('/movies');
+    }
   }
 
   return (
@@ -68,7 +89,7 @@ function Hero({ onSearch, onExplore }: HeroProps) {
 
           <button
             type="button"
-            onClick={onExplore}
+            onClick={handleExplore}
             className="inline-flex items-center gap-2 rounded-xl border border-white/20 px-6 py-3 font-semibold text-white transition hover:border-brand hover:bg-brand/10"
           >
             <Play size={18} />
@@ -115,3 +136,4 @@ function FilmIcon() {
 }
 
 export default Hero;
+
