@@ -1,4 +1,4 @@
-
+```tsx
 import { useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Film } from 'lucide-react';
@@ -11,6 +11,7 @@ import MovieGrid from '../components/movie/MovieGrid';
 
 import { useMovies } from '../hooks/useMovies';
 import { categories } from '../data/categories';
+import type { Movie } from '../types/movie';
 
 interface MoviesProps {
   onMovieClick?: (movieId: string) => void;
@@ -46,13 +47,13 @@ function Movies({ onMovieClick }: MoviesProps) {
     }
   }
 
-  function handleMovieClick(movieId: string) {
+  function handleMovieClick(movie: Movie) {
     if (onMovieClick) {
-      onMovieClick(movieId);
+      onMovieClick(movie.id);
       return;
     }
 
-    navigate(`/movies/${encodeURIComponent(movieId)}`);
+    navigate(`/movies/${encodeURIComponent(movie.id)}`);
   }
 
   function handleGenreChange(value: string) {
@@ -156,4 +157,5 @@ function Movies({ onMovieClick }: MoviesProps) {
 }
 
 export default Movies;
+```
 
