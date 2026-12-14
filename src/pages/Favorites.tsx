@@ -1,5 +1,7 @@
+
 import { useEffect, useState } from 'react';
 import { Heart } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import type { Movie } from '../types/movie';
 import { movies as movieData } from '../data/movies';
 import Header from '../components/layout/Header';
@@ -14,13 +16,20 @@ interface FavoritesProps {
 const STORAGE_KEY = 'free-recup-favorites';
 
 function Favorites({ onMovieClick }: FavoritesProps) {
+  const navigate = useNavigate();
+
   const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
+    const loadFavorites = () => {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
 
-      if (saved) {
+        if (!saved) {
+          setFavoriteIds([]);
+          return;
+        }
+
         const parsed: unknown = JSON.parse(saved);
 
         if (
@@ -28,16 +37,38 @@ function Favorites({ onMovieClick }: FavoritesProps) {
           parsed.every((id) => typeof id === 'string')
         ) {
           setFavoriteIds(parsed);
+        } else {
+          setFavoriteIds([]);
         }
+      } catch {
+        setFavoriteIds([]);
       }
-    } catch {
-      setFavoriteIds([]);
-    }
+    };
+
+    loadFavorites();
+
+    window.addEventListener('storage', loadFavorites);
+
+    window.addEventListener('focus', loadFavorites);
+
+    return () => {
+      window.removeEventListener('storage', loadFavorites);
+      window.removeEventListener('focus', loadFavorites);
+    };
   }, []);
 
   const favoriteMovies: Movie[] = movieData.filter((movie) =>
     favoriteIds.includes(movie.id),
   );
+
+  const handleMovieClick = (movie: Movie) => {
+    if (onMovieClick) {
+      onMovieClick(movie.id);
+      return;
+    }
+
+    navigate(`/movies/${encodeURIComponent(movie.id)}`);
+  };
 
   return (
     <div className="min-h-screen bg-background text-white">
@@ -83,7 +114,7 @@ function Favorites({ onMovieClick }: FavoritesProps) {
         <MovieGrid
           movies={favoriteMovies}
           columns={5}
-          onMovieClick={(movie) => onMovieClick?.(movie.id)}
+          onMovieClick={handleMovieClick}
           emptyTitle="No Favorite Movies Yet"
           emptyDescription="Your saved movies will appear here when you add them to your favorites."
         />
@@ -97,3 +128,4 @@ function Favorites({ onMovieClick }: FavoritesProps) {
 }
 
 export default Favorites;
+
