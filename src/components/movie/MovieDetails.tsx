@@ -6,6 +6,7 @@ import {
   Play,
   Globe,
 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import type { Movie } from '../../types/movie';
 
 interface MovieDetailsProps {
@@ -19,6 +20,26 @@ function MovieDetails({
   onBack,
   onPlay,
 }: MovieDetailsProps) {
+  const navigate = useNavigate();
+
+  const handleBack = () => {
+    if (onBack) {
+      onBack();
+    } else if (window.history.length > 1) {
+      navigate(-1);
+    } else {
+      navigate('/movies');
+    }
+  };
+
+  const handlePlay = () => {
+    if (onPlay) {
+      onPlay(movie);
+    } else {
+      navigate(`/movies/${encodeURIComponent(movie.id)}/watch`);
+    }
+  };
+
   return (
     <main className="min-h-screen bg-background text-white">
       <div className="relative min-h-[420px] overflow-hidden">
@@ -33,7 +54,7 @@ function MovieDetails({
         <div className="relative mx-auto max-w-7xl px-5 py-8">
           <button
             type="button"
-            onClick={onBack}
+            onClick={handleBack}
             className="mb-10 inline-flex items-center gap-2 rounded-lg border border-white/10 bg-black/30 px-4 py-2 text-sm text-white transition hover:bg-white/10"
           >
             <ArrowLeft size={18} />
@@ -106,7 +127,7 @@ function MovieDetails({
               {movie.videoUrl && (
                 <button
                   type="button"
-                  onClick={() => onPlay?.(movie)}
+                  onClick={handlePlay}
                   className="inline-flex items-center gap-3 rounded-xl bg-brand px-7 py-3 font-bold text-white transition hover:bg-brand-dark"
                 >
                   <Play size={20} fill="currentColor" />
