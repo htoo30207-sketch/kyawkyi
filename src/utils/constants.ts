@@ -41,6 +41,7 @@ export const ROUTES = {
   home: '/',
   movies: '/movies',
   favorites: '/favorites',
-  movieDetail: '/movie',
+  movieDetail: (id: string) => `/movies/${encodeURIComponent(id)}`,
   notFound: '*',
 } as const;
+
